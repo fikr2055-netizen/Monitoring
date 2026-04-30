@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi Siswa Asrama PPLP</title>
+    <style>
+        /* --- Reset & Base Styles --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        :root {
+            --dispora-navy: #0b2e59;
+            --dispora-blue: #0f4c81;
+            --dispora-sky: #1d7fbf;
+            --dispora-teal: #0f8b8d;
+            --surface-white: #ffffff;
+            --text-dark: #1f2937;
+            --soft-border: #d6dde8;
+            --soft-shadow: 0 16px 36px rgba(8, 25, 52, 0.14);
+        }
+        
+        body {
+            font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(160deg, var(--dispora-navy) 0%, var(--dispora-blue) 55%, var(--dispora-sky) 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            padding: 28px 16px 40px;
+            line-height: 1.5;
+        }
+
+        h1, h2 { color: #0f172a; margin-bottom: 14px; }
+        h1 {
+            text-align: center;
+            color: #fff;
+            text-shadow: 0 6px 20px rgba(14, 19, 57, 0.35);
+            margin-bottom: 8px;
+            font-size: clamp(1.4rem, 2.3vw, 2rem);
+            letter-spacing: 0.2px;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 28px;
+            font-size: 0.95rem;
+        }
+
+        /* --- Container Utama --- */
+        .container {
+            max-width: 1160px;
+            margin: 0 auto;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .left-taskbar {
+            position: sticky;
+            top: 18px;
+            background: rgba(11, 46, 89, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
+            box-shadow: 0 10px 24px rgba(5, 18, 39, 0.22);
+            backdrop-filter: blur(8px);
+            padding: 14px;
+            z-index: 18;
+        }
+
+        .taskbar-title {
+            color: #e2e8f0;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .taskbar-link {
+            display: block;
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.88rem;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .taskbar-link:hover {
+            transform: translateX(2px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .taskbar-link.active {
+            background: rgba(255, 255, 255, 0.28);
+            border-color: rgba(255, 255, 255, 0.34);
+        }
+
+        .content-area > * {
+            scroll-margin-top: 86px;
+        }
+
+        .panel-hidden {
+            display: none;
+        }
+
+        .sticky-header {
+            position: sticky;
+            top: 10px;
+            z-index: 20;
+            padding: 14px 16px 12px;
+            margin-bottom: 18px;
+            border-radius: 14px;
+            background: rgba(11, 46, 89, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 24px rgba(5, 18, 39, 0.22);
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 0.86rem;
+        }
+
+        .topbar-badge {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(4px);
+            font-weight: 600;
+        }
+
+        /* --- Form Styles --- */
+        form, .filter-section, .chart-container {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: var(--soft-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            margin-bottom: 25px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        form:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(14, 23, 48, 0.18);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+            color: #334155;
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            padding: 12px;
+            width: 100%;
+            border: 1px solid var(--soft-border);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 0.96rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: #fff;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--dispora-sky);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(29, 127, 191, 0.18);
+        }
+
+        /* --- Buttons --- */
+        button {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(16, 24, 40, 0.18);
+            filter: saturate(1.05);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--dispora-blue), var(--dispora-sky));
+            color: #fff;
+            width: 100%;
+        }
+        .btn-submit:hover { background: linear-gradient(135deg, #0d4370, #1a72ab); }
+
+        .btn-download {
+            background: linear-gradient(135deg, #0b7f82, var(--dispora-teal));
+            color: #fff;
+        }
+        .btn-download:hover { background: linear-gradient(135deg, #0a6f72, #0d7c7e); }
+
+        .btn-delete { 
+            background-color: #ef4444;
+            color: #fff;
+            padding: 7px 12px;
+            font-size: 0.78rem;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+        .btn-delete:hover { background-color: #dc2626; }
+
+        .btn-add {
+            width: auto;
+            margin-top: 4px;
+            min-width: 190px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(244, 248, 255, 0.95));
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 16px;
+            box-shadow: 0 12px 28px rgba(14, 23, 48, 0.14);
+            padding: 16px;
+        }
+
+        .stat-title {
+            font-size: 0.8rem;
+            color: #5b6472;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.45px;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.1;
+        }
+
+        .stat-value.hadir { color: #16a34a; }
+        .stat-value.sakit { color: #dc2626; }
+        .stat-value.dispen { color: #d97706; }
+
+        /* --- Table Styles --- */
+        .table-wrapper {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--soft-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        
+        th {
+            background: linear-gradient(135deg, var(--dispora-navy), var(--dispora-blue));
+            color: #f8fafc;
+            padding: 14px 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+            letter-spacing: 0.6px;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e8edf4;
+            font-size: 0.93rem;
+            color: #273549;
+            vertical-align: middle;
+        }
+        
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: #f8fafc; }
+
+        /* --- Status Badges --- */
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.78rem;
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .status-hadir { background-color: #2ecc71; box-shadow: 0 2px 5px rgba(46, 204, 113, 0.4); }
+        .status-sakit { background-color: #e74c3c; box-shadow: 0 2px 5px rgba(231, 76, 60, 0.4); }
+        .status-dispen { background-color: #f39c12; box-shadow: 0 2px 5px rgba(243, 156, 18, 0.4); }
+
+        /* --- Login Page Styles --- */
+        #loginPage {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background:
+                linear-gradient(160deg, rgba(8, 35, 66, 0.72) 0%, rgba(15, 76, 129, 0.7) 55%, rgba(29, 127, 191, 0.62) 100%),
+                url("file:///C:/Users/user/.cursor/projects/c-Users-user-Documents/assets/c__Users_user_AppData_Roaming_Cursor_User_workspaceStorage_e57234d7ae99bf8d3d5de331ca4646f1_images_image-0e57a38c-031b-41d8-9abb-a9756140a477.png");
+            background-size: cover;
+            background-position: center;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 34px 30px;
+            border-radius: 20px;
+            box-shadow: 0 24px 48px rgba(16, 24, 40, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(8px);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-card h2 {
+            color: #ffffff;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 10px rgba(8, 35, 66, 0.32);
+        }
+        
+        .login-logo-wrap {
+            width: 116px;
+            height: 116px;
+            margin: 0 auto 12px;
+            overflow: hidden;
+            border-radius: 14px;
+        }
+
+        .login-img {
+            width: 116px;
+            height: 160px;
+            object-fit: cover;
+            object-position: center 16px;
+            display: block;
+            transform: translateY(-18px);
+            mix-blend-mode: multiply;
+            filter: drop-shadow(0 5px 12px rgba(11, 46, 89, 0.25));
+        }
+
+        #loginForm {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+            margin-bottom: 0;
+        }
+
+        #loginForm:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        #loginForm input {
+            background: rgba(255, 255, 255, 0.92);
+            border-color: rgba(202, 214, 230, 0.9);
+        }
+
+        #loginForm .btn-submit {
+            margin-top: 4px;
+        }
+
+        .error { color: #e74c3c; margin-top: 10px; font-size: 0.9rem; }
+
+        /* --- File Upload --- */
+        #uploadDokumen {
+            display: none;
+            border: 1px dashed #9aa5b5;
+            padding: 12px;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+        #labelDokumen { color: #e74c3c; font-weight: bold; display: none; }
+
+        .filter-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-label {
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .filter-select {
+            margin: 0;
+            width: 220px;
+        }
+
+        .doc-link {
+            color: var(--dispora-blue);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .doc-link:hover { text-decoration: underline; }
+
+        /* --- Chart --- */
+        canvas { max-height: 400px; }
+
+        .chart-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .chart-caption {
+            font-size: 0.84rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 8px;
+            border: 1px dashed #c5cdd8;
+            color: #64748b;
+            font-size: 0.9rem;
+            display: none;
+            background: #f8fafc;
+        }
+
+        .profile-section {
+            background: #fff;
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: var(--soft-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            margin-bottom: 24px;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .student-profile {
+            border: 1px solid #dbe3ef;
+            border-radius: 14px;
+            padding: 14px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .student-profile:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(15, 76, 129, 0.14);
+            border-color: #9ac2e6;
+        }
+
+        .student-profile.selected {
+            border-color: #1d7fbf;
+            box-shadow: 0 0 0 3px rgba(29, 127, 191, 0.14);
+        }
+
+        .student-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .student-name {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .student-meta {
+            font-size: 0.82rem;
+            color: #5b6472;
+        }
+
+        .profile-badge {
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            color: #fff;
+            white-space: nowrap;
+        }
+
+        .badge-best { background: #15803d; }
+        .badge-good { background: #0f4c81; }
+        .badge-watch { background: #b45309; }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .profile-item {
+            border: 1px solid #e4e9f1;
+            border-radius: 10px;
+            padding: 8px;
+            background: #fff;
+        }
+
+        .profile-item p {
+            margin: 0;
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .profile-item h4 {
+            margin: 2px 0 0;
+            font-size: 1rem;
+            color: #0f172a;
+            font-weight: 800;
+        }
+
+        .profiles-empty {
+            margin-top: 6px;
+            text-align: center;
+            border: 1px dashed #c5cdd8;
+            border-radius: 12px;
+            padding: 18px;
+            color: #64748b;
+            background: #f8fafc;
+            display: none;
+        }
+
+        .data-pulse {
+            animation: pulseIn 220ms ease-out;
+        }
+
+        .row-enter {
+            animation: rowEnter 260ms ease-out;
+        }
+
+        .chart-refresh {
+            animation: chartFade 220ms ease-out;
+        }
+
+        @keyframes pulseIn {
+            0% { transform: translateY(2px); opacity: 0.72; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes rowEnter {
+            0% { opacity: 0; transform: translateY(4px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes chartFade {
+            0% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        @media (max-width: 860px) {
+            .main-layout { grid-template-columns: 1fr; }
+            .left-taskbar {
+                position: static;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+                margin-bottom: 12px;
+            }
+            .taskbar-title { width: 100%; margin-bottom: 0; }
+            .taskbar-link { margin-bottom: 0; }
+            .form-grid { grid-template-columns: 1fr; gap: 6px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .profile-grid { grid-template-columns: 1fr 1fr; }
+            .filter-section { align-items: stretch; }
+            .filter-group { width: 100%; }
+            .filter-select { width: 100%; }
+            .btn-download, .btn-add { width: 100%; }
+            .table-wrapper { overflow-x: auto; }
+            table { min-width: 900px; }
+        }
+
+        @media (max-width: 520px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .profile-grid { grid-template-columns: 1fr; }
+            .topbar { flex-direction: column; align-items: flex-start; }
+            .sticky-header { top: 6px; }
+            .login-logo-wrap { width: 104px; height: 104px; }
+            .login-img { width: 104px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .data-pulse,
+            .row-enter,
+            .chart-refresh {
+                animation: none !important;
+            }
+        }
+    </style>
+    
+    <!-- Library html2pdf dan Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- Halaman Login -->
+    <div id="loginPage">
+        <div class="login-card">
+            <div class="login-logo-wrap">
+                <img src="file:///C:/Users/user/.cursor/projects/c-Users-user-Documents/assets/c__Users_user_AppData_Roaming_Cursor_User_workspaceStorage_e57234d7ae99bf8d3d5de331ca4646f1_images_image-ef339c0f-fb40-4d82-ba15-f4787da7e8d2.png" alt="Logo Dispora Jabar" class="login-img">
+            </div>
+            <h2>Login Absensi</h2>
+            <form id="loginForm">
+                <input type="text" id="username" placeholder="Username" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <button type="submit" class="btn-submit">Masuk</button>
+                <div id="errorMessage" class="error"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Konten Utama -->
+    <div id="mainContent" style="display: none;">
+        <div class="container">
+            <div class="main-layout">
+                <aside class="left-taskbar">
+                    <p class="taskbar-title"></p>
+                    <a href="#" class="taskbar-link" data-target="section-profil-siswa">👤 Profil Siswa</a>
+                    <a href="#" class="taskbar-link" data-target="section-tabel-absensi">📋 Tabel Hasil Absensi</a>
+                </aside>
+
+                <div class="content-area">
+                    <div class="sticky-header">
+                        <div class="topbar">
+                            <span class="topbar-badge">Sistem Monitoring Kehadiran</span>
+                            <span id="todayDate"></span>
+                        </div>
+                        <h1>🏆 SISTEM ABSEN SISWA ASRAMA PPLP DISPORA JABAR</h1>
+                        <p class="page-subtitle">Dashboard absensi harian siswa asrama</p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <p class="stat-title">Total Absensi</p>
+                            <p class="stat-value" id="statTotal">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <p class="stat-title">Hadir</p>
+                            <p class="stat-value hadir" id="statHadir">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <p class="stat-title">Sakit</p>
+                            <p class="stat-value sakit" id="statSakit">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <p class="stat-title">Dispen</p>
+                            <p class="stat-value dispen" id="statDispen">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Form Absensi -->
+                    <form id="absensiForm">
+                        <div class="form-grid">
+                            <div>
+                                <label for="namaSiswa">Nama Siswa</label>
+                        <input type="text" id="namaSiswa" placeholder="Nama Lengkap" list="daftarSiswa" required>
+                        <datalist id="daftarSiswa"></datalist>
+                            </div>
+                            <div>
+                                <label for="kelas">Kelas</label>
+                        <select id="kelas" required>
+                            <option value="">-- Pilih Kelas --</option>
+                            <option value="X">Kelas X</option>
+                            <option value="XI">Kelas XI</option>
+                            <option value="XII">Kelas XII</option>
+                        </select>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div>
+                                <label for="cabor">Cabang Olahraga (Cabor)</label>
+                        <select id="cabor" required>
+                            <option value="">-- Pilih Cabor --</option>
+                            <option value="Gulat">Gulat</option>
+                            <option value="Senam">Senam</option>
+                            <option value="Judo">Judo</option>
+                            <option value="Tarung Derajat">Tarung Derajat</option>
+                            <option value="Angkat Besi">Angkat Besi</option>
+                            <option value="Atletik">Atletik</option>
+                            <option value="Karate">Karate</option>
+                            <option value="Taekwondo">Taekwondo</option>
+                        </select>
+                            </div>
+                            <div>
+                                <label for="status">Status Kehadiran</label>
+                                <select id="status" required>
+                                    <option value="">-- Pilih Status --</option>
+                                    <option value="Hadir">✅ Hadir</option>
+                                    <option value="Sakit">🤒 Sakit</option>
+                                    <option value="Dispen">📝 Dispen</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <label for="uploadDokumen" id="labelDokumen">📎 Upload Bukti (Surat Sakit/Izin)</label>
+                        <input type="file" id="uploadDokumen" accept=".jpg,.jpeg,.png,.pdf">
+
+                        <button type="submit" class="btn-submit btn-add">+ Tambah Absensi</button>
+                    </form>
+
+                    <!-- Filter & Tombol Download -->
+                    <div class="filter-section">
+                        <div class="filter-group">
+                            <label for="filterKelas" class="filter-label">Filter Kelas:</label>
+                            <select id="filterKelas" class="filter-select">
+                                <option value="">Semua Kelas</option>
+                            </select>
+                        </div>
+                        <button id="downloadPdfBtn" class="btn-download">⬇ Download PDF</button>
+                    </div>
+
+                    <!-- Grafik -->
+                    <div class="chart-container">
+                        <div class="chart-head">
+                            <h2>📊 Grafik Kehadiran</h2>
+                            <span class="chart-caption">Statistik per siswa berdasarkan data tersaring</span>
+                        </div>
+                        <canvas id="attendanceChart"></canvas>
+                        <div id="chartEmptyState" class="empty-state">Belum ada data absensi untuk ditampilkan.</div>
+                    </div>
+
+                    <div id="section-profil-siswa" class="profile-section panel-hidden">
+                        <div class="chart-head">
+                            <h2>👤 Profil Siswa</h2>
+                            <span class="chart-caption">Ringkasan performa kehadiran setiap siswa</span>
+                        </div>
+                        <div id="studentProfiles" class="profile-grid"></div>
+                        <div id="profilesEmptyState" class="profiles-empty">Belum ada data siswa untuk profil kehadiran.</div>
+                    </div>
+
+                    <!-- Tabel Data -->
+                    <div id="section-tabel-absensi" class="table-wrapper panel-hidden">
+                        <table id="absensiTable">
+                            <thead>
+                                <tr>
+                                    <th>Nama Siswa</th>
+                                    <th>Kelas</th>
+                                    <th>Status</th>
+                                    <th>Cabor</th>
+                                    <th>Tanggal</th>
+                                    <th>Dokumen</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="absensiBody">
+                                <!-- Data di sini -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const loginPage = document.getElementById('loginPage');
+        const mainContent = document.getElementById('mainContent');
+        const errorMessage = document.getElementById('errorMessage');
+        const todayDate = document.getElementById('todayDate');
+
+        // Akun Default
+        const validUsername = 'disporajabar';
+        const validPassword = 'JABARJUARA';
+
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === validUsername && password === validPassword) {
+                loginPage.style.display = 'none';
+                mainContent.style.display = 'block';
+                todayDate.textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                initializeAbsensi();
+            } else {
+                errorMessage.textContent = 'Username atau password salah!';
+            }
+        });
+
+        function initializeAbsensi() {
+            const form = document.getElementById('absensiForm');
+            const namaInput = document.getElementById('namaSiswa');
+            const daftarSiswa = document.getElementById('daftarSiswa');
+            const kelasInput = document.getElementById('kelas');
+            const caborInput = document.getElementById('cabor');
+            const tableBody = document.getElementById('absensiBody');
+            const downloadBtn = document.getElementById('downloadPdfBtn');
+            const filterKelas = document.getElementById('filterKelas');
+            const statusSelect = document.getElementById('status');
+            const uploadInput = document.getElementById('uploadDokumen');
+            const labelDokumen = document.getElementById('labelDokumen');
+            const chartCanvas = document.getElementById('attendanceChart');
+            const chartEmptyState = document.getElementById('chartEmptyState');
+            const statTotal = document.getElementById('statTotal');
+            const statHadir = document.getElementById('statHadir');
+            const statSakit = document.getElementById('statSakit');
+            const statDispen = document.getElementById('statDispen');
+            const statsGrid = document.querySelector('.stats-grid');
+            const tableWrapper = document.querySelector('.table-wrapper');
+            const studentProfiles = document.getElementById('studentProfiles');
+            const profilesEmptyState = document.getElementById('profilesEmptyState');
+            const taskbarLinks = document.querySelectorAll('.taskbar-link');
+            const profileSection = document.getElementById('section-profil-siswa');
+            const absensiTableSection = document.getElementById('section-tabel-absensi');
+            let selectedStudentName = '';
+
+            let absensiData = JSON.parse(localStorage.getItem('absensi')) || [];
+            let attendanceChart;
+            const masterStudents = [
+                { namaSiswa: 'ERWIN ADRIAN PUTRA', cabor: 'Gulat', kelas: 'X' },
+                { namaSiswa: 'M. RAFFI RAIHAN DIPAR F.', cabor: 'Gulat', kelas: 'X' },
+                { namaSiswa: 'WAFFA QIRANI', cabor: 'Gulat', kelas: 'X' },
+                { namaSiswa: 'NIKITA PUTRI ANDRESTA', cabor: 'Gulat', kelas: 'X' },
+                { namaSiswa: 'SATU RHEA L.K', cabor: 'Senam', kelas: 'X' },
+                { namaSiswa: 'MIKAYLA ZAYN ALSHAFIRA', cabor: 'Senam', kelas: 'X' },
+                { namaSiswa: 'PUTRI ERDI', cabor: 'Judo', kelas: 'X' },
+                { namaSiswa: 'M. NAZRIL', cabor: 'Judo', kelas: 'X' },
+                { namaSiswa: 'NELIS NAELUL JANAH', cabor: 'Judo', kelas: 'X' },
+                { namaSiswa: 'RAFA RIZKY CALISTYA', cabor: 'Judo', kelas: 'X' },
+                { namaSiswa: 'ULUNG SATRIA', cabor: 'Judo', kelas: 'X' },
+                { namaSiswa: 'AUREL PUTRI KEYYLA ANZANI', cabor: 'Tarung Derajat', kelas: 'X' },
+                { namaSiswa: 'TAUFIQ RIDHO SAPUTRA', cabor: 'Angkat Besi', kelas: 'X' },
+                { namaSiswa: 'AFKAR FADIEL IBRAHIM', cabor: 'Atletik', kelas: 'X' },
+                { namaSiswa: 'AGUNG SAPUTRA', cabor: 'Atletik', kelas: 'X' },
+                { namaSiswa: 'DIMAR JULIYO', cabor: 'Atletik', kelas: 'X' },
+                { namaSiswa: 'RAFI RIZQI RISYWANDA', cabor: 'Atletik', kelas: 'X' },
+                { namaSiswa: 'ALIF AFIFAN ARANA KUSUMA', cabor: 'Karate', kelas: 'X' },
+                { namaSiswa: 'M. RIZKI ARIFIAN AL-GHIFARIE', cabor: 'Karate', kelas: 'X' },
+                { namaSiswa: 'MUHAMMAD SYAHRIZA AL-FATTAH', cabor: 'Karate', kelas: 'X' },
+                { namaSiswa: 'AL MIRA AMELIA RAMADHANI', cabor: 'Taekwondo', kelas: 'X' },
+                { namaSiswa: 'DHIA AYU PITALOKA', cabor: 'Taekwondo', kelas: 'X' },
+                { namaSiswa: 'ALISA BUDI LESTARI', cabor: 'Gulat', kelas: 'XI' },
+                { namaSiswa: 'AUPA CHAERUN NISSA', cabor: 'Tarung Derajat', kelas: 'XI' },
+                { namaSiswa: 'DEWI NURFAJRIAH', cabor: 'Senam', kelas: 'XI' },
+                { namaSiswa: 'DIYAH MAULIDA PUTERI ALIANDI', cabor: 'Taekwondo', kelas: 'XI' },
+                { namaSiswa: 'I GUSTI NGURAH WISWA WIRANGGA', cabor: 'Taekwondo', kelas: 'XI' },
+                { namaSiswa: 'IBRAHIM HAFIZ DEFERINDA', cabor: 'Taekwondo', kelas: 'XI' },
+                { namaSiswa: 'MUHAMMAD RIZKI PUTRA PRATAMA', cabor: 'Gulat', kelas: 'XI' },
+                { namaSiswa: 'MUHAMMAD HAZIM FIKRI AL FARUQ', cabor: 'Judo', kelas: 'XI' },
+                { namaSiswa: 'NABILA KHALISHA SUPRAPTO', cabor: 'Senam', kelas: 'XI' },
+                { namaSiswa: 'NADHIR BRIAN', cabor: 'Taekwondo', kelas: 'XI' },
+                { namaSiswa: 'NARENKA SATRIA HIDARPA', cabor: 'Judo', kelas: 'XI' },
+                { namaSiswa: 'NURHABIBI SAPUTRA', cabor: 'Senam', kelas: 'XI' },
+                { namaSiswa: 'RHEINA PUTRI APRILIA', cabor: 'Senam', kelas: 'XI' },
+                { namaSiswa: 'SALEH AGUNG BUDIYAWAN ISKANDAR', cabor: 'Senam', kelas: 'XI' },
+                { namaSiswa: 'ZIHAAN FAIHA AZ ZALYA', cabor: 'Karate', kelas: 'XI' },
+                { namaSiswa: 'AFRACHEL FIRJATULLAH', cabor: 'Karate', kelas: 'XII' },
+                { namaSiswa: 'AHMED IBNU FADLAN', cabor: 'Gulat', kelas: 'XII' },
+                { namaSiswa: 'ALBA AGHNIA WIDINA GUSTI', cabor: 'Tarung Derajat', kelas: 'XII' },
+                { namaSiswa: 'ASYA SYAFITRI NOORS', cabor: 'Judo', kelas: 'XII' },
+                { namaSiswa: 'BATARA MALIK ATHAYA', cabor: 'Gulat', kelas: 'XII' },
+                { namaSiswa: 'M. FARREL DHIAULHAQ AHSAN', cabor: 'Judo', kelas: 'XII' },
+                { namaSiswa: 'SANDRES BIMPARAJA ISNAWA', cabor: 'Tarung Derajat', kelas: 'XII' },
+                { namaSiswa: 'SOPIAN RAMDANI', cabor: 'Senam', kelas: 'XII' },
+                { namaSiswa: 'DAFFA DWI ADRIANSYAH', cabor: 'Judo', kelas: 'XII' },
+                { namaSiswa: 'M. RAYSAN PUTRA ANDRIAN', cabor: 'Tarung Derajat', kelas: 'XII' },
+                { namaSiswa: 'MUHAMMAD RASYA', cabor: 'Gulat', kelas: 'XII' },
+                { namaSiswa: 'SITORUS, JOY MARTIEN', cabor: 'Senam', kelas: 'XII' },
+                { namaSiswa: 'SYAMIL DHIYAUL HAQ', cabor: 'Tarung Derajat', kelas: 'XII' },
+                { namaSiswa: 'VIONA AQILA SAFA', cabor: 'Tarung Derajat', kelas: 'XII' },
+                { namaSiswa: 'ZAHFA AFLA HUSSAFWAN', cabor: 'Tarung Derajat', kelas: 'XII' }
+            ];
+
+            function activatePanel(targetId) {
+                const showProfile = targetId === 'section-profil-siswa';
+                const showTable = targetId === 'section-tabel-absensi';
+
+                profileSection.classList.toggle('panel-hidden', !showProfile);
+                absensiTableSection.classList.toggle('panel-hidden', !showTable);
+
+                taskbarLinks.forEach(link => {
+                    link.classList.toggle('active', link.dataset.target === targetId);
+                });
+            }
+
+            taskbarLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.dataset.target;
+                    activatePanel(targetId);
+                });
+            });
+
+            // Load data awal
+            absensiData.forEach((item, index) => addRowToTable(item, index));
+            updateFilterOptions();
+            updateChart();
+            activatePanel('');
+            populateStudentList();
+
+            // Toggle Upload File
+            statusSelect.addEventListener('change', function() {
+                if (statusSelect.value === 'Sakit' || statusSelect.value === 'Dispen') {
+                    uploadInput.style.display = 'block';
+                    labelDokumen.style.display = 'block';
+                    uploadInput.required = true;
+                } else {
+                    uploadInput.style.display = 'none';
+                    labelDokumen.style.display = 'none';
+                    uploadInput.required = false;
+                }
+            });
+
+            // Submit Form
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const namaSiswa = namaInput.value;
+                const kelas = kelasInput.value;
+                const status = document.getElementById('status').value;
+                const cabor = caborInput.value;
+                const tanggal = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                let dokumen = null;
+                
+                if (uploadInput.files[0]) {
+                    const file = uploadInput.files[0];
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        dokumen = { name: file.name, data: event.target.result };
+                        saveAbsensi(namaSiswa, kelas, status, cabor, tanggal, dokumen);
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    saveAbsensi(namaSiswa, kelas, status, cabor, tanggal, dokumen);
+                }
+            });
+
+            function saveAbsensi(namaSiswa, kelas, status, cabor, tanggal, dokumen) {
+                const absensiItem = { namaSiswa, kelas, status, cabor, tanggal, dokumen };
+                absensiData.push(absensiItem);
+                localStorage.setItem('absensi', JSON.stringify(absensiData));
+                
+                addRowToTable(absensiItem, absensiData.length - 1);
+                updateFilterOptions();
+                updateChart();
+                updateStats();
+                updateStudentProfiles();
+                
+                form.reset();
+                uploadInput.style.display = 'none';
+                labelDokumen.style.display = 'none';
+            }
+
+            function populateStudentList() {
+                daftarSiswa.innerHTML = '';
+                masterStudents.forEach(student => {
+                    const option = document.createElement('option');
+                    option.value = student.namaSiswa;
+                    daftarSiswa.appendChild(option);
+                });
+            }
+
+            function applyStudentToForm(student) {
+                if (!student) return;
+                namaInput.value = student.namaSiswa;
+                kelasInput.value = student.kelas;
+                caborInput.value = student.cabor;
+                selectedStudentName = student.namaSiswa;
+                statusSelect.focus();
+                updateStudentProfiles();
+            }
+
+            namaInput.addEventListener('change', function() {
+                const chosenStudent = masterStudents.find(student => student.namaSiswa === namaInput.value.toUpperCase());
+                if (chosenStudent) {
+                    applyStudentToForm(chosenStudent);
+                }
+            });
+
+            function addRowToTable(item, index) {
+                const row = tableBody.insertRow();
+                row.classList.add('row-enter');
+                row.insertCell(0).textContent = item.namaSiswa;
+                row.insertCell(1).textContent = item.kelas || '-';
+                
+                // Status Cell dengan Warna
+                const statusCell = row.insertCell(2);
+                const badge = document.createElement('span');
+                badge.className = `status-badge status-${item.status.toLowerCase()}`;
+                badge.textContent = item.status;
+                statusCell.appendChild(badge);
+
+                row.insertCell(3).textContent = item.cabor;
+                row.insertCell(4).textContent = item.tanggal;
+                
+                // Dokumen
+                const dokumenCell = row.insertCell(5);
+                if (item.dokumen) {
+                    const link = document.createElement('a');
+                    link.href = item.dokumen.data;
+                    link.download = item.dokumen.name;
+                    link.innerHTML = '📎 ' + item.dokumen.name; // Tambah ikon
+                    link.className = 'doc-link';
+                    dokumenCell.appendChild(link);
+                } else {
+                    dokumenCell.textContent = '-';
+                    dokumenCell.style.color = '#999';
+                }
+                
+                // Hapus
+                const deleteCell = row.insertCell(6);
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = 'Hapus';
+                deleteBtn.className = 'btn-delete';
+                deleteBtn.onclick = function() { deleteRow(index); };
+                deleteCell.appendChild(deleteBtn);
+            }
+
+            function triggerLightAnimation(element, className) {
+                if (!element) return;
+                element.classList.remove(className);
+                void element.offsetWidth;
+                element.classList.add(className);
+            }
+
+            function deleteRow(index) {
+                if(confirm('Yakin ingin menghapus data ini?')) {
+                    absensiData.splice(index, 1);
+                    localStorage.setItem('absensi', JSON.stringify(absensiData));
+                    tableBody.innerHTML = '';
+                    absensiData.forEach((item, idx) => addRowToTable(item, idx));
+                    updateFilterOptions();
+                    updateChart();
+                    updateStats();
+                    updateStudentProfiles();
+                }
+            }
+
+            function updateFilterOptions() {
+                const kelasSet = new Set([
+                    ...masterStudents.map(student => student.kelas).filter(k => k),
+                    ...absensiData.map(item => item.kelas).filter(k => k)
+                ]);
+                filterKelas.innerHTML = '<option value="">Semua Kelas</option>';
+                kelasSet.forEach(kelas => {
+                    const option = document.createElement('option');
+                    option.value = kelas;
+                    option.textContent = kelas;
+                    filterKelas.appendChild(option);
+                });
+                filterTable();
+            }
+
+            filterKelas.addEventListener('change', function() {
+                filterTable();
+                updateChart();
+                updateStats();
+                updateStudentProfiles();
+            });
+
+            function filterTable() {
+                const selectedKelas = filterKelas.value;
+                tableBody.innerHTML = '';
+                const filteredData = selectedKelas ? absensiData.filter(item => item.kelas === selectedKelas) : absensiData;
+                filteredData.forEach((item, index) => {
+                    // Cari index asli di array utama untuk fungsi hapus yang benar
+                    const originalIndex = absensiData.indexOf(item);
+                    addRowToTable(item, originalIndex);
+                });
+                triggerLightAnimation(tableWrapper, 'data-pulse');
+            }
+
+            function updateChart() {
+                const selectedKelas = filterKelas.value;
+                const dataToChart = selectedKelas ? absensiData.filter(item => item.kelas === selectedKelas) : absensiData;
+                chartEmptyState.style.display = dataToChart.length ? 'none' : 'block';
+                
+                const studentStats = {};
+                dataToChart.forEach(item => {
+                    if (!studentStats[item.namaSiswa]) {
+                        studentStats[item.namaSiswa] = { Hadir: 0, Sakit: 0, Dispen: 0 };
+                    }
+                    studentStats[item.namaSiswa][item.status]++;
+                });
+                
+                const labels = Object.keys(studentStats);
+                const hadirData = labels.map(name => studentStats[name].Hadir);
+                const sakitData = labels.map(name => studentStats[name].Sakit);
+                const dispenData = labels.map(name => studentStats[name].Dispen);
+                
+                if (attendanceChart) attendanceChart.destroy();
+                
+                attendanceChart = new Chart(chartCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            { label: 'Hadir', data: hadirData, backgroundColor: '#2ecc71', borderRadius: 5 },
+                            { label: 'Sakit', data: sakitData, backgroundColor: '#e74c3c', borderRadius: 5 },
+                            { label: 'Dispen', data: dispenData, backgroundColor: '#f39c12', borderRadius: 5 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                        plugins: {
+                            legend: { position: 'top' },
+                            title: { display: true, text: selectedKelas ? `Statistik Kehadiran: ${selectedKelas}` : 'Statistik Kehadiran Semua Siswa' }
+                        }
+                    }
+                });
+                triggerLightAnimation(chartCanvas, 'chart-refresh');
+            }
+
+            function updateStats() {
+                const selectedKelas = filterKelas.value;
+                const dataToCount = selectedKelas ? absensiData.filter(item => item.kelas === selectedKelas) : absensiData;
+                const totals = { Hadir: 0, Sakit: 0, Dispen: 0 };
+
+                dataToCount.forEach(item => {
+                    if (totals[item.status] !== undefined) totals[item.status] += 1;
+                });
+
+                statTotal.textContent = dataToCount.length;
+                statHadir.textContent = totals.Hadir;
+                statSakit.textContent = totals.Sakit;
+                statDispen.textContent = totals.Dispen;
+                triggerLightAnimation(statsGrid, 'data-pulse');
+            }
+
+            function getPerformanceBadge(hadirPercent) {
+                if (hadirPercent >= 90) return { label: 'Istimewa', className: 'badge-best' };
+                if (hadirPercent >= 75) return { label: 'Baik', className: 'badge-good' };
+                return { label: 'Perlu Pembinaan', className: 'badge-watch' };
+            }
+
+            function updateStudentProfiles() {
+                const selectedKelas = filterKelas.value;
+                const masterToShow = selectedKelas ? masterStudents.filter(student => student.kelas === selectedKelas) : masterStudents;
+                const profileMap = {};
+
+                masterToShow.forEach(student => {
+                    profileMap[student.namaSiswa] = {
+                        namaSiswa: student.namaSiswa,
+                        kelas: student.kelas,
+                        cabor: student.cabor,
+                        Hadir: 0,
+                        Sakit: 0,
+                        Dispen: 0,
+                        total: 0
+                    };
+                });
+
+                absensiData.forEach(item => {
+                    if (!profileMap[item.namaSiswa]) return;
+                    profileMap[item.namaSiswa].total += 1;
+                    if (profileMap[item.namaSiswa][item.status] !== undefined) {
+                        profileMap[item.namaSiswa][item.status] += 1;
+                    }
+                });
+
+                const profiles = Object.values(profileMap).sort((a, b) => {
+                    if (b.total !== a.total) return b.total - a.total;
+                    return a.namaSiswa.localeCompare(b.namaSiswa);
+                });
+                studentProfiles.innerHTML = '';
+                profilesEmptyState.style.display = profiles.length ? 'none' : 'block';
+
+                profiles.forEach(profile => {
+                    const hadirPercent = profile.total ? Math.round((profile.Hadir / profile.total) * 100) : 0;
+                    const badge = getPerformanceBadge(hadirPercent);
+
+                    const card = document.createElement('div');
+                    card.className = 'student-profile row-enter';
+                    if (selectedStudentName === profile.namaSiswa) {
+                        card.classList.add('selected');
+                    }
+                    card.innerHTML = `
+                        <div class="student-head">
+                            <div>
+                                <h3 class="student-name">${profile.namaSiswa}</h3>
+                                <p class="student-meta">Kelas: ${profile.kelas} • Cabor: ${profile.cabor}</p>
+                            </div>
+                            <span class="profile-badge ${badge.className}">${badge.label}</span>
+                        </div>
+                        <div class="profile-stats">
+                            <div class="profile-item">
+                                <p>Total Absensi</p>
+                                <h4>${profile.total}</h4>
+                            </div>
+                            <div class="profile-item">
+                                <p>Persentase Hadir</p>
+                                <h4>${hadirPercent}%</h4>
+                            </div>
+                            <div class="profile-item">
+                                <p>Hadir</p>
+                                <h4>${profile.Hadir}</h4>
+                            </div>
+                            <div class="profile-item">
+                                <p>Sakit/Dispen</p>
+                                <h4>${profile.Sakit + profile.Dispen}</h4>
+                            </div>
+                        </div>
+                    `;
+                    card.onclick = function() {
+                        applyStudentToForm(profile);
+                    };
+
+                    studentProfiles.appendChild(card);
+                });
+
+                triggerLightAnimation(studentProfiles, 'data-pulse');
+            }
+
+            downloadBtn.addEventListener('click', function() {
+                const selectedKelas = filterKelas.value;
+                const filteredData = selectedKelas ? absensiData.filter(item => item.kelas === selectedKelas) : absensiData;
+                
+                // Buat elemen tabel sementara untuk PDF
+                const element = document.createElement('div');
+                let htmlContent = `<h2 style="text-align:center; color:#333;">Laporan Absensi Asrama ${selectedKelas ? selectedKelas : 'Umum'}</h2>`;
+                htmlContent += `<table style="width:100%; border-collapse: collapse; font-size:12px;">
+                    <thead style="background:#667eea; color:white;">
+                        <tr><th style="padding:8px; border:1px solid #ddd;">Nama</th><th style="padding:8px; border:1px solid #ddd;">Kelas</th><th style="padding:8px; border:1px solid #ddd;">Status</th><th style="padding:8px; border:1px solid #ddd;">Cabor</th><th style="padding:8px; border:1px solid #ddd;">Tanggal</th></tr>
+                    </thead><tbody>`;
+                
+                filteredData.forEach(item => {
+                    htmlContent += `<tr>
+                        <td style="padding:8px; border:1px solid #ddd;">${item.namaSiswa}</td>
+                        <td style="padding:8px; border:1px solid #ddd;">${item.kelas}</td>
+                        <td style="padding:8px; border:1px solid #ddd;">${item.status}</td>
+                        <td style="padding:8px; border:1px solid #ddd;">${item.cabor}</td>
+                        <td style="padding:8px; border:1px solid #ddd;">${item.tanggal}</td>
+                    </tr>`;
+                });
+                htmlContent += `</tbody></table>`;
+                
+                element.innerHTML = htmlContent;
+                
+                const opt = {
+                    margin: 0.5,
+                    filename: `Absensi_Asrama_${new Date().toISOString().slice(0,10)}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2 },
+                    jsPDF: { unit: 'in', format: 'letter', orientation: 'landscape' }
+                };
+                
+                html2pdf().set(opt).from(element).save();
+            });
+
+            updateStats();
+            updateStudentProfiles();
+        }
+    </script>
+</body>
+</html>
